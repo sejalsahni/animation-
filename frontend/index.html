@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Animation with Three.js</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #fff;
+            font-size: 14px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 5px;
+            z-index: 100;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: #fff;
+            font-size: 14px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 5px;
+            z-index: 100;
+            max-width: 300px;
+        }
+
+        .control-group {
+            margin-bottom: 10px;
+        }
+
+        input, button {
+            padding: 5px 10px;
+            margin-top: 5px;
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #00ff88;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        button:hover {
+            background-color: #00ff88;
+            color: #000;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #00ff88;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="info">
+        <h2>Three.js 3D Model</h2>
+        <p>Use mouse to interact with the scene</p>
+        <div class="status">
+            <p id="frame-info">Frame: 0</p>
+            <p id="backend-status">Backend: Checking...</p>
+        </div>
+    </div>
+
+    <div id="controls">
+        <h3>Animation Controls</h3>
+        <div class="control-group">
+            <label>Rotation Speed:</label>
+            <input type="range" id="rotationSpeed" min="0" max="0.1" step="0.01" value="0.01">
+        </div>
+        <div class="control-group">
+            <label>Color:</label>
+            <input type="color" id="colorPicker" value="#00ff88">
+        </div>
+        <button id="updateColor">Update Color</button>
+        <button id="checkBackend">Check Backend</button>
+    </div>
+
+    <!-- Three.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Your main script -->
+    <script src="main.js"></script>
+</body>
+</html>
+

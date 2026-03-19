@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animation Backend Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.online {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status.offline {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d0d0d0;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .animations-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .animation-item {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .animation-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .animation-info p {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .animation-type {
+            display: inline-block;
+            background-color: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            width: auto;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .color-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .metric-box .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-box .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 Animation Backend Dashboard</h1>
+            <p>Manage and monitor your 3D animations in real-time</p>
+        </header>
+
+        <div class="alert" id="alert"></div>
+
+        <div class="dashboard">
+            <!-- Left Panel: Statistics -->
+            <div class="card">
+                <h2>📊 System Status</h2>
+
+                <div class="metrics">
+                    <div class="metric-box">
+                        <div class="value" id="frame-count">0</div>
+                        <div class="label">Current Frame</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="value" id="anim-count">0</div>
+                        <div class="label">Animations</div>
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <span class="stat-label">Frontend Status</span>
+                    <span class="status offline" id="frontend-status">Offline</span>
+                </div>
+
+                <div class="stat">
+                    <span class="stat-label">Backend Status</span>
+                    <span class="status online">Online</span>
+                </div>
+
+                <div class="stat">
+                    <span class="stat-label">Last Update</span>
+                    <span class="stat-value" id="last-update">--:--</span>
+                </div>
+
+                <button class="btn-primary" style="width: 100%; margin-top: 20px;" onclick="refreshStatus()">
+                    🔄 Refresh Status
+                </button>
+            </div>
+
+            <!-- Right Panel: Animation Management -->
+            <div class="card">
+                <h2>➕ Add New Animation</h2>
+
+                <div class="form-group">
+                    <label for="anim-name">Animation Name</label>
+                    <input type="text" id="anim-name" placeholder="e.g., Rotating Sphere">
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="anim-type">Type</label>
+                        <select id="anim-type">
+                            <option value="rotation">Rotation</option>
+                            <option value="scale">Scale</option>
+                            <option value="translate">Translate</option>
+                            <option value="color">Color Change</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="anim-speed">Speed</label>
+                        <input type="number" id="anim-speed" placeholder="0.01" min="0" max="0.5" step="0.01" value="0.01">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="anim-color">Color</label>
+                    <div class="color-preview">
+                        <input type="color" id="anim-color" value="#00ff88">
+                        <span id="hex-value">#00ff88</span>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="addAnimation()">✨ Add Animation</button>
+                    <button class="btn-secondary" onclick="resetForm()">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animations List -->
+        <div class="card">
+            <h2>🎬 Active Animations</h2>
+            <div class="animations-list" id="animations-list">
+                <p style="color: #999; text-align: center; padding: 40px;">Loading animations...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Update color display
+        document.getElementById('anim-color').addEventListener('change', (e) => {
+            document.getElementById('hex-value').textContent = e.target.value;
+        });
+
+        async function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            setTimeout(() => {
+                alert.className = 'alert';
+            }, 3000);
+        }
+
+        async function refreshStatus() {
+            try {
+                const response = await fetch(`${API_URL}/animation/status`);
+                const data = await response.json();
+
+                document.getElementById('frame-count').textContent = data.frame_count || 0;
+                document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+                document.getElementById('anim-count').textContent = data.animations.length || 0;
+
+                loadAnimations();
+            } catch (error) {
+                console.error('Error refreshing status:', error);
+                showAlert('Failed to refresh status', 'error');
+            }
+        }
+
+        async function addAnimation() {
+            const name = document.getElementById('anim-name').value;
+            const type = document.getElementById('anim-type').value;
+            const speed = parseFloat(document.getElementById('anim-speed').value);
+            const color = document.getElementById('anim-color').value;
+
+            if (!name) {
+                showAlert('Please enter an animation name', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/animation/add`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name,
+                        type,
+                        speed,
+                        color
+                    })
+                });
+
+                if (response.ok) {
+                    showAlert(`✨ Animation "${name}" added successfully!`, 'success');
+                    resetForm();
+                    loadAnimations();
+                } else {
+                    showAlert('Failed to add animation', 'error');
+                }
+            } catch (error) {
+                console.error('Error adding animation:', error);
+                showAlert('Error adding animation', 'error');
+            }
+        }
+
+        async function deleteAnimation(id) {
+            if (!confirm('Delete this animation?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/animation/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert('Animation deleted successfully', 'success');
+                    loadAnimations();
+                } else {
+                    showAlert('Failed to delete animation', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting animation:', error);
+                showAlert('Error deleting animation', 'error');
+            }
+        }
+
+        async function loadAnimations() {
+            try {
+                const response = await fetch(`${API_URL}/animation/list`);
+                const animations = await response.json();
+
+                const listDiv = document.getElementById('animations-list');
+
+                if (animations.length === 0) {
+                    listDiv.innerHTML = '<p style="color: #999; text-align: center; padding: 40px;">No animations yet. Create one to get started!</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = animations.map(anim => `
+                    <div class="animation-item">
+                        <div class="animation-info">
+                            <div>
+                                <span class="animation-type">${anim.type.toUpperCase()}</span>
+                                <h4>${anim.name}</h4>
+                            </div>
+                            <p>
+                                Speed: ${anim.speed} |
+                                <span style="display: inline-block;">
+                                    Color:
+                                    <span style="display: inline-block; width: 15px; height: 15px; background-color: ${anim.color}; border-radius: 3px; vertical-align: middle; border: 1px solid #ddd;"></span>
+                                </span>
+                            </p>
+                            <p style="font-size: 10px; color: #bbb; margin-top: 5px;">ID: ${anim.id} | Created: ${new Date(anim.created_at).toLocaleString()}</p>
+                        </div>
+                        <button class="btn-danger btn-small" onclick="deleteAnimation(${anim.id})">🗑️ Delete</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading animations:', error);
+                document.getElementById('animations-list').innerHTML = '<p style="color: #e74c3c;">Failed to load animations</p>';
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('anim-name').value = '';
+            document.getElementById('anim-type').value = 'rotation';
+            document.getElementById('anim-speed').value = '0.01';
+            document.getElementById('anim-color').value = '#00ff88';
+            document.getElementById('hex-value').textContent = '#00ff88';
+        }
+
+        // Auto-refresh status every 5 seconds
+        setInterval(refreshStatus, 5000);
+
+        // Initial load
+        refreshStatus();
+    </script>
+</body>
+</html>
+
